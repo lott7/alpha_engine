@@ -1,0 +1,30 @@
+python = "3.13"
+src_dir = "src"
+extra_checkouts = ["lott7/util"]
+
+# Baseline: existing findings. Remove entries as files are fixed.
+[ruff.per_file_ignores]
+"notebooks/backtest.ipynb" = ["D103", "F701"]
+"pyproject.toml" = ["RUF200"]
+"src/alpha_engine/__init__.py" = ["D104", "RUF022"]
+"src/alpha_engine/backtest.py" = ["D100", "D101", "D103"]
+"src/alpha_engine/data.py" = ["D100", "D101", "D102", "D103"]
+"src/alpha_engine/eigen.py" = ["D100", "D101", "D102", "N806", "SIM108"]
+"src/alpha_engine/maintenance/__init__.py" = ["D104"]
+"src/alpha_engine/maintenance/archive.py" = ["D100", "D101"]
+"src/alpha_engine/plotting.py" = ["D100"]
+
+[mypy]
+files = ["src"]
+# Baseline: modules with existing strict errors. Remove entries as modules are fixed.
+ignore_errors = [
+    "alpha_engine",
+    "alpha_engine.data",
+    "alpha_engine.eigen",
+    "alpha_engine.maintenance.archive",
+    "alpha_engine.plotting",
+]
+
+# Baseline: README uses em dashes. Remove once rewritten.
+[slop]
+exclude = ["README.md"]

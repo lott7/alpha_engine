@@ -40,3 +40,8 @@ htmlcov/
 /research
 /notebooks/results
 ticker_counts_per_period.json
+
+# >>> dev_stack managed (do not edit) >>>
+decisions.tsv
+.audit/
+# <<< dev_stack managed <<<

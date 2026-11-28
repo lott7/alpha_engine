@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
+from alpha_engine.universe import build_strategy_adjusted_close_panel, build_strategy_universe
 
 from alpha_engine.data import Data
-from alpha_engine.universe import build_strategy_adjusted_close_panel, build_strategy_universe
 
 
 def test_build_strategy_adjusted_close_panel_excludes_etfs_and_filters_universe() -> None:
