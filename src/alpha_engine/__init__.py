@@ -1,46 +1,20 @@
-from .backtest import (
-    BacktestData,
-    BacktestResult,
-    load_backtest_data,
-    load_backtest_returns_data,
-    run_backtest,
-)
-from .data import Data
-from .eigen import (
-    EigenPortfolio,
-    build_eigen_portfolio,
-    compute_returns,
-    covariance_eigh_method,
-    pca_method,
-)
-from .plotting import plot_backtest_result
+"""Backtest pipeline for eigen-portfolio strategies on EOD equity data.
 
-# from .universe import (
-#     build_strategy_adjusted_close_data,
-#     build_strategy_universe,
-#     get_engine,
-#     load_strategy_adjusted_close_data,
-#     load_strategy_universe,
-#     load_us_equities,
-# )
+Flow: `run_sweep(RunConfig(...))` -> result rows -> `save_results` (util table)
+-> `load_results` -> `analysis` / `plotting`.
+"""
+
+from alpha_engine.config import ETF_SYMBOLS, RunConfig, backtest_window, train_window
+from alpha_engine.pipeline import replay_run, run_sweep
+from alpha_engine.results import load_results, save_results
 
 __all__ = [
-    "BacktestResult",
-    "BacktestData",
-    "Data",
-    "EigenPortfolio",
-    "build_eigen_portfolio",
-    # "build_strategy_adjusted_close_data",
-    # "build_strategy_universe",
-    "compute_returns",
-    "covariance_eigh_method",
-    # "get_engine",
-    "load_backtest_data",
-    "load_backtest_returns_data",
-    # "load_strategy_adjusted_close_data",
-    # "load_strategy_universe",
-    # "load_us_equities",
-    "pca_method",
-    "plot_backtest_result",
-    "run_backtest",
+    "ETF_SYMBOLS",
+    "RunConfig",
+    "backtest_window",
+    "load_results",
+    "replay_run",
+    "run_sweep",
+    "save_results",
+    "train_window",
 ]

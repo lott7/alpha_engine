@@ -1,7 +1,7 @@
 [project]
 name = "alpha_engine"
 version = "0.1.0"
-description = "Read-only research repo for exploring EOD equity data populated by eodhd_client."
+description = "Backtest pipeline for eigen-portfolio strategies on EOD equity data; results are stored via util."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -20,7 +20,12 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-packages = ["alpha_engine", "alpha_engine.maintenance"]
+packages = [
+    "alpha_engine",
+    "alpha_engine.data",
+    "alpha_engine.strategies",
+    "alpha_engine.maintenance",
+]
 
 [tool.ruff]
 line-length = 100
