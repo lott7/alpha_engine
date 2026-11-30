@@ -14,7 +14,14 @@ from util.db import get_sql_engine
 
 @dataclass(frozen=True, slots=True)
 class ArchiveTransferResult:
-    """Report the number of records affected by an archive operation."""
+    """Count the records affected by an archive operation.
+
+    Attributes:
+        requested_tickers: Number of (symbol, exchange) pairs requested.
+        inserted_rows: Rows inserted into the archive table.
+        deleted_rows: Rows deleted from the source table.
+        updated_tickers: Rows in the tickers table newly marked as archived.
+    """
 
     requested_tickers: int
     inserted_rows: int
@@ -38,10 +45,25 @@ def archive_us_equities_tickers(
     2. delete matching rows from `schema.source_table_name`
     3. mark matching rows in `schema.tickers_table_name` as archived
 
-    `tickers` may be the notebook's `tickers_subset_df`, a sequence of
-    `(symbol, exchange)` tuples, or a sequence of mapping objects that
-    contain `symbol` and `exchange` keys. Callers are expected to provide
-    a unique target list.
+    Callers are expected to provide a unique target list.
+
+    Args:
+        tickers: The (symbol, exchange) pairs to archive. Either a DataFrame with `symbol`
+            and `exchange` columns (such as the notebook's `tickers_subset_df`), a
+            sequence of `(symbol, exchange)` tuples, or a sequence of mappings with
+            `symbol` and `exchange` keys.
+        engine: Database engine. None creates one with `get_sql_engine`.
+        schema: Schema that holds all three tables.
+        source_table_name: Table to move rows out of.
+        archive_table_name: Table to move rows into. Created if it does not exist.
+        tickers_table_name: Table whose `archived` flag is set for the moved tickers.
+
+    Returns:
+        Counts of the requested tickers and the rows inserted, deleted and updated.
+
+    Raises:
+        ValueError: If `tickers` is empty, a DataFrame lacks a required column, or a
+            mapping or tuple entry is malformed.
     """
     if isinstance(tickers, pd.DataFrame):
         missing_columns = {"symbol", "exchange"}.difference(tickers.columns)

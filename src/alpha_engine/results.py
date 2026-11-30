@@ -48,7 +48,23 @@ def strategy_row(
     sharpe_ratio: float,
     weights: pd.Series,
 ) -> dict[str, Any]:
-    """One result row for a strategy run; `rank=None` marks rank-independent strategies."""
+    """Build one result row for a strategy run.
+
+    Args:
+        strategy: Strategy name.
+        test_year: Calendar year that was tested.
+        rank: Eigenvector rank used. None marks strategies that do not depend on rank.
+        top_n: Number of positions held.
+        target_symbol_count: Size of the symbol universe used for training.
+        train_window: Start (inclusive) and end (exclusive) dates of the training data.
+        test_window: Start (inclusive) and end (exclusive) dates of the test period.
+        annualized_return: Return over the test period as a fraction.
+        sharpe_ratio: Annualized Sharpe ratio over the test period.
+        weights: Portfolio weights indexed by symbol. Stored as JSON.
+
+    Returns:
+        Row keyed by `COLUMNS`, with sentinels in the benchmark column.
+    """
     return {
         "strategy": strategy,
         "benchmark": NO_BENCHMARK,
@@ -76,7 +92,18 @@ def benchmark_row(
     annualized_return: float,
     sharpe_ratio: float,
 ) -> dict[str, Any]:
-    """One result row for a benchmark and test year."""
+    """Build one result row for a benchmark and test year.
+
+    Args:
+        benchmark: Benchmark symbol.
+        test_year: Calendar year that was tested.
+        test_window: Start (inclusive) and end (exclusive) dates of the test period.
+        annualized_return: Return over the test period as a fraction.
+        sharpe_ratio: Annualized Sharpe ratio over the test period.
+
+    Returns:
+        Row keyed by `COLUMNS`, with sentinels in the strategy and integer columns.
+    """
     return {
         "strategy": NO_STRATEGY,
         "benchmark": benchmark,
@@ -97,7 +124,14 @@ def benchmark_row(
 
 
 def results_frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
-    """Build a results frame with weighted rows first."""
+    """Build a results frame with weighted rows first.
+
+    Args:
+        rows: Rows from `strategy_row` and `benchmark_row`.
+
+    Returns:
+        Frame with the columns in `COLUMNS` and a fresh integer index.
+    """
     return _weights_first(pd.DataFrame(rows, columns=COLUMNS))
 
 
@@ -106,26 +140,53 @@ def _weights_first(results: pd.DataFrame) -> pd.DataFrame:
 
     pyodbc's fast_executemany sizes string parameter buffers from the first row, so a
     NULL `weights` there makes it truncate the longer values of later rows.
+
+    Args:
+        results: Results frame with a `weights` column.
+
+    Returns:
+        Reordered frame with a fresh integer index.
     """
     order = np.argsort(results["weights"].isna().to_numpy(), kind="stable")
     return results.iloc[order].reset_index(drop=True)
 
 
 def weights_to_json(weights: pd.Series) -> str:
-    """Serialize weights in descending order."""
+    """Serialize weights to a JSON object in descending order.
+
+    Args:
+        weights: Portfolio weights indexed by symbol.
+
+    Returns:
+        JSON object mapping symbol to weight, largest weight first.
+    """
     ordered = weights.sort_values(ascending=False)
     return json.dumps({str(symbol): float(weight) for symbol, weight in ordered.items()})
 
 
 def parse_weights(weights_json: str | None) -> pd.Series:
-    """Inverse of `weights_to_json`; an empty Series when there are no weights."""
+    """Parse the JSON produced by `weights_to_json`.
+
+    Args:
+        weights_json: JSON object mapping symbol to weight. None or NaN means no weights.
+
+    Returns:
+        Weights indexed by symbol, or an empty Series when there are no weights.
+    """
     if weights_json is None or pd.isna(weights_json):
         return pd.Series(dtype=float)
     return pd.Series(json.loads(weights_json), dtype=float)
 
 
 def save_results(results: pd.DataFrame, engine: Engine | None = None) -> None:
-    """Upsert result rows (idempotent on the table's primary key)."""
+    """Upsert result rows, keyed on the table's primary key so reruns are idempotent.
+
+    The table is created if it does not exist.
+
+    Args:
+        results: Result rows, for example from `run_sweep`.
+        engine: Database engine. None creates one with `get_sql_engine`.
+    """
     table = BacktestResultsTable(engine or get_sql_engine(), create_if_missing=True)
     table.upsert(_weights_first(results))
 
@@ -139,8 +200,17 @@ def load_results(
 ) -> pd.DataFrame:
     """Read stored results with sentinels turned back into NULLs.
 
-    Year bounds are inclusive. String filters (`strategy`, `benchmark`) are
-    uppercased because the table stores them that way.
+    String filters (`strategy`, `benchmark`) are uppercased because the table stores them
+    that way.
+
+    Args:
+        engine: Database engine. None creates one with `get_sql_engine`.
+        start_year: First test year to include, inclusive. None means no lower bound.
+        end_year: Last test year to include, inclusive. None means no upper bound.
+        filters: Column name to required value, or to a collection of allowed values.
+
+    Returns:
+        Decoded results sorted by test year, benchmark, strategy and rank.
     """
     table = BacktestResultsTable(engine or get_sql_engine())
     normalized = {key: _upper(value) for key, value in (filters or {}).items()}
@@ -154,7 +224,15 @@ def load_results(
 
 
 def decode_results(raw: pd.DataFrame) -> pd.DataFrame:
-    """Drop audit columns, restore NULLs for sentinels and parse the date columns."""
+    """Drop audit columns, restore NULLs for sentinels and parse the date columns.
+
+    Args:
+        raw: Rows as read from the results table.
+
+    Returns:
+        Frame with the columns in `COLUMNS`, sorted by test year, benchmark, strategy and
+        rank.
+    """
     df = raw[COLUMNS].copy()
     for column in _DATE_COLUMNS:
         df[column] = pd.to_datetime(df[column])

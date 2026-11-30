@@ -22,7 +22,17 @@ def plot_cumulative(
     title: str = "Strategy vs. Benchmark Returns",
     ax: Axes | None = None,
 ) -> Axes:
-    """Cumulative growth of the strategy and benchmarks (see `run_backtest`)."""
+    """Plot cumulative growth of the strategy and benchmarks.
+
+    Args:
+        cumulative: Cumulative growth indexed by date, one column per series, as returned
+            by `run_backtest`.
+        title: Axes title.
+        ax: Axes to draw on. None creates a new figure.
+
+    Returns:
+        The axes drawn on.
+    """
     ax = _axes(ax)
     for column in cumulative.columns:
         ax.plot(cumulative.index, cumulative[column], label=column)
@@ -41,7 +51,17 @@ def plot_heatmap(
     title: str = "",
     ax: Axes | None = None,
 ) -> Axes:
-    """Heatmap of a year x rank table such as `analysis.pivot_metric`."""
+    """Plot a heatmap of a year by rank table.
+
+    Args:
+        table: Table such as the output of `analysis.pivot_metric`, with test years as
+            rows and ranks as columns.
+        title: Axes title.
+        ax: Axes to draw on. None creates a new figure.
+
+    Returns:
+        The axes drawn on.
+    """
     ax = _axes(ax)
     image = ax.imshow(table.to_numpy(dtype=float), aspect="auto", cmap="RdYlGn")
     ax.set_xticks(range(len(table.columns)), [str(c) for c in table.columns])
@@ -59,7 +79,16 @@ def plot_metric_by_rank(
     *,
     ax: Axes | None = None,
 ) -> Axes:
-    """One line per test year: `metric` against rank."""
+    """Plot one line per test year showing `metric` against rank.
+
+    Args:
+        strategy_rows: Strategy rows with `test_year` and `rank` columns.
+        metric: Name of the column to plot.
+        ax: Axes to draw on. None creates a new figure.
+
+    Returns:
+        The axes drawn on.
+    """
     ax = _axes(ax)
     for year, rows in strategy_rows.groupby("test_year"):
         rows = rows.sort_values("rank")
@@ -77,7 +106,16 @@ def plot_yearly_series(
     title: str = "",
     ax: Axes | None = None,
 ) -> Axes:
-    """Bar chart of a series indexed by test year, e.g. excess return over a benchmark."""
+    """Plot a bar chart of a series indexed by test year.
+
+    Args:
+        series: Values indexed by test year, for example excess return over a benchmark.
+        title: Axes title.
+        ax: Axes to draw on. None creates a new figure.
+
+    Returns:
+        The axes drawn on.
+    """
     ax = _axes(ax)
     ax.bar([str(i) for i in series.index], series.to_numpy(dtype=float))
     ax.axhline(0, color="black", linewidth=0.8)
@@ -88,7 +126,16 @@ def plot_yearly_series(
 
 
 def plot_top_weights(weights: pd.Series, n: int = 20, *, ax: Axes | None = None) -> Axes:
-    """Horizontal bar chart of the `n` largest portfolio weights."""
+    """Plot a horizontal bar chart of the largest portfolio weights.
+
+    Args:
+        weights: Portfolio weights indexed by symbol.
+        n: Number of largest weights to show.
+        ax: Axes to draw on. None creates a new figure.
+
+    Returns:
+        The axes drawn on.
+    """
     ax = _axes(ax, figsize=(8, 6))
     top = weights.sort_values(ascending=False).iloc[:n].iloc[::-1]
     ax.barh([str(symbol) for symbol in top.index], top.to_numpy(dtype=float))
@@ -97,7 +144,17 @@ def plot_top_weights(weights: pd.Series, n: int = 20, *, ax: Axes | None = None)
 
 
 def plot_pca_scree(returns: pd.DataFrame, *, ax: Axes | None = None) -> Axes:
-    """Cumulative explained variance of the standardized returns (diagnostic)."""
+    """Plot cumulative explained variance of the standardized returns.
+
+    This is a diagnostic with reference lines at 70% and 90%.
+
+    Args:
+        returns: Daily returns with dates as rows and symbols as columns.
+        ax: Axes to draw on. None creates a new figure.
+
+    Returns:
+        The axes drawn on.
+    """
     ax = _axes(ax, figsize=(8, 5))
     pca = PCA().fit(StandardScaler().fit_transform(returns))
     cumulative = np.cumsum(pca.explained_variance_ratio_)

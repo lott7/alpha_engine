@@ -24,7 +24,17 @@ class PcaScores:
     uses_rank = False
 
     def fit(self, returns: pd.DataFrame) -> pd.Series:
-        """Calculate constituent scores from training returns."""
+        """Calculate constituent scores from training returns.
+
+        Args:
+            returns: Training returns with dates as rows and symbols as columns.
+
+        Returns:
+            Scores indexed by symbol.
+
+        Raises:
+            ValueError: If `returns` is empty or has NaN or infinite values.
+        """
         validate_returns(returns)
         pca = PCA().fit(StandardScaler().fit_transform(returns))
 
@@ -35,7 +45,15 @@ class PcaScores:
         return pd.Series(np.sqrt(np.sum(loadings**2, axis=0)), index=returns.columns, dtype=float)
 
     def weights(self, model: pd.Series, rank: int) -> pd.Series:
-        """Return the rank-independent constituent scores."""
+        """Return the rank-independent constituent scores.
+
+        Args:
+            model: Scores returned by `fit`.
+            rank: Ignored, because the scores do not depend on rank.
+
+        Returns:
+            The scores in `model`.
+        """
         return model
 
 

@@ -31,10 +31,20 @@ def run_sweep(
     *,
     save: bool = False,
 ) -> pd.DataFrame:
-    """Run every test year of `config` and return the result rows.
+    """Run every test year of `config` and collect the result rows.
 
-    With `save=True` each year's rows are upserted as soon as the year finishes,
-    so an interrupted sweep keeps its completed years.
+    Years that produce no rows are left out. With `save=True` each year's rows are
+    upserted as soon as the year finishes, so an interrupted sweep keeps its completed
+    years.
+
+    Args:
+        config: Sweep definition.
+        engine: Database engine for loading prices and saving results. None creates one
+            with `get_sql_engine`.
+        save: Upsert each year's rows into the results table, creating it if missing.
+
+    Returns:
+        Result rows for all years, with a fresh integer index.
     """
     engine = engine or get_sql_engine()
     table = BacktestResultsTable(engine, create_if_missing=True) if save else None
@@ -54,10 +64,18 @@ def run_sweep(
 
 
 def run_year(config: RunConfig, test_year: int, engine: Engine) -> pd.DataFrame:
-    """Benchmark rows plus one row per strategy and rank for one test year.
+    """Build the benchmark rows and one row per strategy and rank for one test year.
 
-    A failure is logged and skips only the part it belongs to (the whole year
-    when loading fails, one strategy or rank otherwise).
+    A failure is logged and skips only the part it belongs to: the whole year when
+    loading data fails, one strategy when its fit fails, or one rank otherwise.
+
+    Args:
+        config: Sweep definition.
+        test_year: Calendar year to test.
+        engine: Database engine for loading prices.
+
+    Returns:
+        Result rows for the year. Empty if the data could not be loaded.
     """
     train = train_window(test_year)
     test = backtest_window(test_year)
@@ -134,7 +152,20 @@ def replay_run(
 ) -> pd.DataFrame:
     """Recompute the cumulative-return curves of a stored strategy row.
 
-    Loads the row's test window and applies its stored weights; used for plotting.
+    Loads the row's test window and applies its stored weights. Used for plotting.
+
+    Args:
+        result_row: Strategy row from the results table, with `weights`, `test_start` and
+            `test_end` fields.
+        engine: Database engine for loading prices. None creates one with
+            `get_sql_engine`.
+        benchmarks: Benchmark symbols to include. None uses `ETF_SYMBOLS`.
+
+    Returns:
+        Cumulative growth indexed by date, as returned by `run_backtest`.
+
+    Raises:
+        ValueError: If the row has no weights, for example a benchmark row.
     """
     engine = engine or get_sql_engine()
     weights = parse_weights(result_row["weights"])

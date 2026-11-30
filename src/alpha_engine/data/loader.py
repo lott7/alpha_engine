@@ -10,7 +10,17 @@ from sqlalchemy.engine import Engine
 
 
 def load_prices(start_date: dt.date, end_date: dt.date, engine: Engine) -> pd.DataFrame:
-    """Load daily prices with `start_date <= date < end_date` as a long frame."""
+    """Load daily prices for a half-open date range.
+
+    Args:
+        start_date: First date to include.
+        end_date: First date to exclude.
+        engine: Database engine.
+
+    Returns:
+        Long frame with `symbol`, `date`, `close`, `adjusted_close` and `volume` columns,
+        ordered by symbol and date.
+    """
     query = text(
         """
         SELECT symbol, date, [close], adjusted_close, volume

@@ -13,10 +13,20 @@ def run_backtest(
     returns: pd.DataFrame,
     benchmarks: Sequence[str],
 ) -> pd.DataFrame:
-    """Cumulative growth of 1 for the weighted portfolio ("strategy") and each benchmark.
+    """Compute cumulative growth of 1 for the weighted portfolio and each benchmark.
 
-    `returns` is a date x symbol frame of daily returns containing the weight
-    symbols and the benchmarks.
+    Args:
+        weights: Portfolio weights indexed by symbol.
+        returns: Daily returns with dates as rows and symbols as columns. Must contain
+            every weight symbol and every benchmark.
+        benchmarks: Benchmark symbols to track alongside the portfolio.
+
+    Returns:
+        Cumulative growth indexed by date, with a `strategy` column for the portfolio and
+        one column per benchmark.
+
+    Raises:
+        ValueError: If `returns` lacks a weight symbol or benchmark column.
     """
     missing = [s for s in [*weights.index, *benchmarks] if s not in returns.columns]
     if missing:
