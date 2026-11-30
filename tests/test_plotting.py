@@ -28,7 +28,9 @@ def _close_figures() -> None:
 
 def test_plot_cumulative_draws_one_line_per_column() -> None:
     index = pd.bdate_range("2025-01-01", periods=5)
-    cumulative = pd.DataFrame({"strategy": np.linspace(1, 1.2, 5), "SPY": np.linspace(1, 1.1, 5)}, index=index)
+    cumulative = pd.DataFrame(
+        {"strategy": np.linspace(1, 1.2, 5), "SPY": np.linspace(1, 1.1, 5)}, index=index
+    )
 
     ax = plot_cumulative(cumulative, title="Run")
 

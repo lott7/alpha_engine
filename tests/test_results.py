@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pandas as pd
 import pytest
+from util.db import NO_BENCHMARK, NO_INT, NO_STRATEGY, BacktestResultsTable
 
 from alpha_engine import results as results_module
 from alpha_engine.results import (
@@ -18,7 +19,6 @@ from alpha_engine.results import (
     strategy_row,
     weights_to_json,
 )
-from util.db import NO_BENCHMARK, NO_INT, NO_STRATEGY, BacktestResultsTable
 
 TRAIN = (dt.date(2023, 12, 1), dt.date(2024, 12, 1))
 TEST = (dt.date(2025, 1, 1), dt.date(2026, 1, 1))

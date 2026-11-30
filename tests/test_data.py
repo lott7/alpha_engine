@@ -63,7 +63,12 @@ def test_clean_panel_drops_sentinel_and_fills_small_gaps() -> None:
         }
     )
     cleaned = clean_panel(wide)
-    assert cleaned["A"].tolist()[:4] == [10.0, 10.0, 12.0, 12.0]  # back-fill runs before forward-fill
+    assert cleaned["A"].tolist()[:4] == [
+        10.0,
+        10.0,
+        12.0,
+        12.0,
+    ]  # back-fill runs before forward-fill
     assert np.isnan(cleaned["A"].iloc[4])  # trailing gaps stay empty
     assert np.isnan(cleaned["B"].iloc[0])  # only one leading day is back-filled
     assert cleaned["B"].iloc[1] == 5.0

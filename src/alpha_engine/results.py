@@ -131,9 +131,7 @@ def load_results(
     uppercased because the table stores them that way.
     """
     table = BacktestResultsTable(engine or get_sql_engine())
-    normalized = {
-        key: _upper(value) for key, value in (filters or {}).items()
-    }
+    normalized = {key: _upper(value) for key, value in (filters or {}).items()}
     raw = table.read_date_range(
         "test_start",
         dt.date(start_year, 1, 1) if start_year is not None else None,

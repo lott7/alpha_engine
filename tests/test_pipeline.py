@@ -7,13 +7,13 @@ from unittest.mock import MagicMock
 import numpy as np
 import pandas as pd
 import pytest
+from util.db import NO_INT
 
 from alpha_engine import pipeline
 from alpha_engine.config import RunConfig
 from alpha_engine.pipeline import replay_run, run_sweep, run_year
 from alpha_engine.results import COLUMNS, parse_weights
 from alpha_engine.strategies import base
-from util.db import NO_INT
 
 PriceFactory = Callable[..., pd.DataFrame]
 
@@ -23,7 +23,7 @@ BENCHMARKS = ("IWV", "SPY", "QQQ")
 @pytest.fixture
 def market(make_prices: PriceFactory, monkeypatch: pytest.MonkeyPatch) -> pd.DataFrame:
     symbols = {f"S{i}": 1_000.0 * (i + 1) for i in range(15)}
-    symbols.update({benchmark: 1e6 for benchmark in BENCHMARKS})
+    symbols.update(dict.fromkeys(BENCHMARKS, 1000000.0))
     prices = make_prices(symbols, "2023-11-01", "2026-01-30")
 
     def fake_load_prices(start: dt.date, end: dt.date, engine: object) -> pd.DataFrame:
