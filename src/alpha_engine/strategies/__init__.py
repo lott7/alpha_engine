@@ -1,3 +1,5 @@
+"""Register and expose portfolio strategies."""
+
 from alpha_engine.strategies.base import (
     Strategy,
     available_strategies,

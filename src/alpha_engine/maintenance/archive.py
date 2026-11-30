@@ -1,3 +1,5 @@
+"""Move equity prices into the archive."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -12,6 +14,8 @@ from util.db import get_sql_engine
 
 @dataclass(frozen=True, slots=True)
 class ArchiveTransferResult:
+    """Report the number of records affected by an archive operation."""
+
     requested_tickers: int
     inserted_rows: int
     deleted_rows: int
@@ -44,7 +48,12 @@ def archive_us_equities_tickers(
         if missing_columns:
             missing = ", ".join(sorted(missing_columns))
             raise ValueError(f"tickers DataFrame is missing required columns: {missing}")
-        archive_targets = tickers.loc[:, ["symbol", "exchange"]].to_dict(orient="records")
+        archive_targets = [
+            {"symbol": symbol, "exchange": exchange}
+            for symbol, exchange in tickers.loc[:, ["symbol", "exchange"]].itertuples(
+                index=False, name=None
+            )
+        ]
     else:
         archive_targets = []
         for ticker in tickers:

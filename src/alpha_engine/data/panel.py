@@ -1,3 +1,5 @@
+"""Prepare price panels and returns."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence

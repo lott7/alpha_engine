@@ -1,3 +1,5 @@
+"""Calculate backtest performance metrics."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -17,10 +19,11 @@ def annualized_return(cumulative: pd.Series, periods_per_year: float | None = No
     total = float(cumulative.iloc[-1])
     if periods_per_year is None:
         return total - 1.0
-    return total ** (periods_per_year / periods) - 1.0
+    return float(total ** (periods_per_year / periods) - 1.0)
 
 
 def daily_returns_from_cumulative(cumulative: pd.Series) -> pd.Series:
+    """Convert cumulative growth into daily returns."""
     daily = cumulative.pct_change()
     daily.iloc[0] = cumulative.iloc[0] - 1.0
     return daily

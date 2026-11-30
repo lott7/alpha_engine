@@ -1,3 +1,5 @@
+"""Build portfolios from correlation eigenvectors."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -21,8 +23,9 @@ class CovEigh:
         return pd.DataFrame(eigenvectors[:, order], index=returns.columns)
 
     def weights(self, model: pd.DataFrame, rank: int) -> pd.Series:
+        """Normalize the eigenvector at the requested rank."""
         loadings = model.iloc[:, rank]
-        return (loadings / loadings.sum()).astype(float)
+        return pd.Series(loadings / loadings.sum(), index=loadings.index, dtype=float)
 
 
 register(CovEigh())

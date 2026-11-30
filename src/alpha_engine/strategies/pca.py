@@ -1,3 +1,5 @@
+"""Score portfolio constituents with principal components."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -22,6 +24,7 @@ class PcaScores:
     uses_rank = False
 
     def fit(self, returns: pd.DataFrame) -> pd.Series:
+        """Calculate constituent scores from training returns."""
         validate_returns(returns)
         pca = PCA().fit(StandardScaler().fit_transform(returns))
 
@@ -32,6 +35,7 @@ class PcaScores:
         return pd.Series(np.sqrt(np.sum(loadings**2, axis=0)), index=returns.columns, dtype=float)
 
     def weights(self, model: pd.Series, rank: int) -> pd.Series:
+        """Return the rank-independent constituent scores."""
         return model
 
 

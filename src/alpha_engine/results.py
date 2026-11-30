@@ -1,3 +1,5 @@
+"""Build, store and load backtest results."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -9,6 +11,8 @@ import numpy as np
 import pandas as pd
 from sqlalchemy.engine import Engine
 from util.db import NO_BENCHMARK, NO_INT, NO_STRATEGY, BacktestResultsTable, get_sql_engine
+
+from alpha_engine.portfolio import EQUAL_WEIGHT_PENALTY
 
 COLUMNS = [
     "strategy",
@@ -23,7 +27,9 @@ COLUMNS = [
     "test_end",
     "annualized_return",
     "sharpe_ratio",
+    "lambda_fac",
     "weights",
+    "performance_attr",
 ]
 _DATE_COLUMNS = ["train_start", "train_end", "test_start", "test_end"]
 _INT_COLUMNS = ["rank", "top_n", "target_symbol_count"]
@@ -56,7 +62,9 @@ def strategy_row(
         "test_end": test_window[1],
         "annualized_return": annualized_return,
         "sharpe_ratio": sharpe_ratio,
+        "lambda_fac": EQUAL_WEIGHT_PENALTY,
         "weights": weights_to_json(weights),
+        "performance_attr": None,
     }
 
 
@@ -82,11 +90,14 @@ def benchmark_row(
         "test_end": test_window[1],
         "annualized_return": annualized_return,
         "sharpe_ratio": sharpe_ratio,
+        "lambda_fac": float(NO_INT),
         "weights": None,
+        "performance_attr": None,
     }
 
 
 def results_frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
+    """Build a results frame with weighted rows first."""
     return _weights_first(pd.DataFrame(rows, columns=COLUMNS))
 
 
@@ -101,6 +112,7 @@ def _weights_first(results: pd.DataFrame) -> pd.DataFrame:
 
 
 def weights_to_json(weights: pd.Series) -> str:
+    """Serialize weights in descending order."""
     ordered = weights.sort_values(ascending=False)
     return json.dumps({str(symbol): float(weight) for symbol, weight in ordered.items()})
 
@@ -149,7 +161,8 @@ def decode_results(raw: pd.DataFrame) -> pd.DataFrame:
     df["strategy"] = df["strategy"].where(df["strategy"] != NO_STRATEGY, None)
     df["benchmark"] = df["benchmark"].where(df["benchmark"] != NO_BENCHMARK, None)
     for column in _INT_COLUMNS:
-        df[column] = df[column].astype("Int64").where(df[column] != NO_INT, pd.NA)
+        df[column] = df[column].where(df[column] != NO_INT).astype("Int64")
+    df["lambda_fac"] = df["lambda_fac"].where(df["lambda_fac"] != NO_INT, None)
     return df.sort_values(["test_year", "benchmark", "strategy", "rank"], na_position="last")
 
 
