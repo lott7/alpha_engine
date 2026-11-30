@@ -31,12 +31,14 @@ htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
+*.ipynb
 
 # Markdown docs other than README.md are kept local, not published
 *.md
 !README.md
 
 # Project data
+*.csv
 /research
 /notebooks/results
 ticker_counts_per_period.json
