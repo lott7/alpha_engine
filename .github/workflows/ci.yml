@@ -16,4 +16,4 @@ jobs:
       src-dir: "src"
       src-on-path: false
       extra-checkouts: "lott7/util"
-      install-command: "pip install -e ./_util && pip install -e ."
+      install-command: "pip install -e ./_util && pip install -e '.[dev]'"

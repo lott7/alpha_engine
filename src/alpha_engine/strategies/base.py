@@ -1,3 +1,5 @@
+"""Define the strategy protocol and registry."""
+
 from __future__ import annotations
 
 from typing import Any, Protocol
@@ -16,20 +18,26 @@ class Strategy(Protocol):
     name: str
     uses_rank: bool
 
-    def fit(self, returns: pd.DataFrame) -> Any: ...
+    def fit(self, returns: pd.DataFrame) -> Any:
+        """Fit a model to training returns."""
+        ...
 
-    def weights(self, model: Any, rank: int) -> pd.Series: ...
+    def weights(self, model: Any, rank: int) -> pd.Series:
+        """Calculate weights for a fitted model and rank."""
+        ...
 
 
 _REGISTRY: dict[str, Strategy] = {}
 
 
 def register(strategy: Strategy) -> Strategy:
+    """Register a strategy by name."""
     _REGISTRY[strategy.name] = strategy
     return strategy
 
 
 def get_strategy(name: str) -> Strategy:
+    """Look up a registered strategy."""
     try:
         return _REGISTRY[name]
     except KeyError:
@@ -37,10 +45,12 @@ def get_strategy(name: str) -> Strategy:
 
 
 def available_strategies() -> list[str]:
+    """List registered strategy names."""
     return sorted(_REGISTRY)
 
 
 def validate_returns(returns: pd.DataFrame) -> None:
+    """Reject empty or non-finite training returns."""
     if returns.empty:
         raise ValueError("returns must not be empty")
     if returns.shape[1] == 0:

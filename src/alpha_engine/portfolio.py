@@ -1,8 +1,12 @@
+"""Select and optimize portfolio weights."""
+
 from __future__ import annotations
 
 import cvxpy as cp
 import numpy as np
 import pandas as pd
+from cvxpy.atoms.affine.sum import Sum
+from cvxpy.atoms.sum_squares import sum_squares
 
 MAX_POSITION_WEIGHT = 0.10
 # Pulls the optimized weights toward equal weighting.
@@ -42,11 +46,13 @@ def optimize_portfolio_weights(
     n = len(target_weights)
     weights = cp.Variable(n)
     objective = cp.Minimize(
-        cp.sum_squares(weights - target_weights.to_numpy(dtype=float))
-        + EQUAL_WEIGHT_PENALTY * cp.sum_squares(weights - 1.0 / n)
+        sum_squares(weights - target_weights.to_numpy(dtype=float))
+        + EQUAL_WEIGHT_PENALTY * sum_squares(weights - 1.0 / n)
     )
-    problem = cp.Problem(objective, [cp.sum(weights) == 1, weights <= max_weight, weights >= 0])
-    problem.solve()
+    problem = cp.Problem(objective, [Sum(weights) == 1, weights <= max_weight, weights >= 0])
+    problem.solve(  # type: ignore[no-untyped-call]
+        solver=cp.CLARABEL, tol_gap_abs=1e-10, tol_feas=1e-10, tol_gap_rel=1e-10
+    )
 
     if problem.status not in {cp.OPTIMAL, cp.OPTIMAL_INACCURATE}:
         raise ValueError(f"weight optimization failed with status: {problem.status}")

@@ -5,14 +5,17 @@ description = "Backtest pipeline for eigen-portfolio strategies on EOD equity da
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+dependencies = [
+    "pandas>=2.0",
+    "SQLAlchemy>=2.0",
+    "numpy>=2.0",
+    "matplotlib>=3.9",
+    "scikit-learn>=1.5",
+    "cvxpy>=1.6",
+]
 
-[project.dependencies]
-pandas = ">=2.0"
-SQLAlchemy = ">=2.0"
-numpy = ">=2.0"
-matplotlib = ">=3.9"
-scikit-learn = ">=1.5"
-cvxpy = ">=1.6"
+[project.optional-dependencies]
+dev = ["pandas-stubs"]
 
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]

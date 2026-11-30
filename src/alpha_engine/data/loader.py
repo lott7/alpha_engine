@@ -1,3 +1,5 @@
+"""Load equity prices from the database."""
+
 from __future__ import annotations
 
 import datetime as dt

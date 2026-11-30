@@ -87,6 +87,7 @@ def test_backtest_returns_orders_benchmarks_first_and_fills_gaps_with_zero() -> 
             "symbol": ["SPY"] * 3 + ["AAA"] * 2 + ["OTHER"] * 3,
             "date": [*dates, *dates[:2], *dates],
             "adjusted_close": [100.0, 101.0, 102.0, 10.0, 11.0, 1.0, 1.0, 1.0],
+            "volume": [100] * 8,
         }
     )
     returns = backtest_returns(prices, ["AAA", "MISSING"], ["SPY"])

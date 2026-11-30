@@ -47,7 +47,9 @@ One row per strategy run and one row per benchmark and test year. Primary key co
 | `benchmark` | NULL | e.g. `SPY` |
 | `rank`, `top_n`, `target_symbol_count` | values (`rank` is NULL for rank-independent strategies) | NULL |
 | `train_start`, `train_end` | training window | NULL |
+| `lambda_fac` | equal-weight penalty used by the optimizer | NULL |
 | `weights` | JSON `{ticker: weight}` | NULL |
+| `performance_attr` | NULL | NULL |
 
 `annualized_return` is the plain window return when `RunConfig.periods_per_year` is `None` (each test window is one year already); set a number to compound it to a yearly rate.
 

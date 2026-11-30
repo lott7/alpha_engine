@@ -1,3 +1,5 @@
+"""Configure backtest runs and their date windows."""
+
 from __future__ import annotations
 
 import datetime as dt

@@ -1,3 +1,5 @@
+"""Load prices and prepare data for backtests."""
+
 from alpha_engine.data.loader import load_prices
 from alpha_engine.data.panel import (
     PRICE_SENTINEL,

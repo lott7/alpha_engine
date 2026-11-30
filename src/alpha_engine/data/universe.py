@@ -1,3 +1,5 @@
+"""Select the training universe and calculate returns."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -41,7 +43,7 @@ def select_symbols(
     volatility = by_symbol["daily_return"].std()
     q90_dollar_volume = by_symbol["dollar_volume"].quantile(q=0.90)
 
-    zero_volume_days = candidates["volume"].eq(0).groupby(candidates["symbol"]).sum()
+    zero_volume_days = candidates["volume"].eq(0).astype(int).groupby(candidates["symbol"]).sum()
 
     excluded = (
         set(volatility.index[volatility >= 1])

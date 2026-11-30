@@ -1,46 +1,8 @@
 python = "3.13"
 src_dir = "src"
 extra_checkouts = ["lott7/util"]
-
-# Baseline: existing findings. Remove entries as files are fixed.
-[ruff.per_file_ignores]
-"pyproject.toml" = ["RUF200"]
-"src/alpha_engine/__init__.py" = ["D104", "RUF022"]
-"src/alpha_engine/analysis.py" = ["D100"]
-"src/alpha_engine/backtest.py" = ["D100", "D101", "D103"]
-"src/alpha_engine/config.py" = ["D100"]
-"src/alpha_engine/data/__init__.py" = ["D104"]
-"src/alpha_engine/data/loader.py" = ["D100"]
-"src/alpha_engine/data/panel.py" = ["D100"]
-"src/alpha_engine/data/universe.py" = ["D100"]
-"src/alpha_engine/maintenance/__init__.py" = ["D104"]
-"src/alpha_engine/maintenance/archive.py" = ["D100", "D101"]
-"src/alpha_engine/metrics.py" = ["D100", "D103"]
-"src/alpha_engine/pipeline.py" = ["D100"]
-"src/alpha_engine/plotting.py" = ["D100"]
-"src/alpha_engine/portfolio.py" = ["D100"]
-"src/alpha_engine/results.py" = ["D100", "D103"]
-"src/alpha_engine/strategies/__init__.py" = ["D104"]
-"src/alpha_engine/strategies/base.py" = ["D100", "D102", "D103"]
-"src/alpha_engine/strategies/cov_eigh.py" = ["D100", "D102"]
-"src/alpha_engine/strategies/pca.py" = ["D100", "D102"]
+install_command = "pip install -e ./_util && pip install -e '.[dev]'"
 
 [mypy]
 files = ["src"]
-# Baseline: modules with existing strict errors. Remove entries as modules are fixed.
-ignore_errors = [
-    "alpha_engine",
-    "alpha_engine.data.universe",
-    "alpha_engine.maintenance.archive",
-    "alpha_engine.metrics",
-    "alpha_engine.pipeline",
-    "alpha_engine.plotting",
-    "alpha_engine.portfolio",
-    "alpha_engine.results",
-    "alpha_engine.strategies.cov_eigh",
-    "alpha_engine.strategies.pca",
-]
-
-# Baseline: README uses em dashes. Remove once rewritten.
-[slop]
-exclude = ["README.md"]
+ignore_missing_imports = ["util.*", "sklearn.*"]

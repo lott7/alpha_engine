@@ -71,6 +71,9 @@ def test_rows_use_sentinels_for_keys_that_do_not_apply() -> None:
     assert [benchmark[k] for k in ("rank", "top_n", "target_symbol_count")] == [NO_INT] * 3
     assert benchmark["train_start"] is None and benchmark["weights"] is None
     assert rankless["rank"] == NO_INT
+    assert strategy["lambda_fac"] == 0.0
+    assert benchmark["lambda_fac"] == -1.0
+    assert strategy["performance_attr"] is None
 
 
 def test_result_rows_pass_the_util_table_validation() -> None:
@@ -97,6 +100,8 @@ def test_decode_results_restores_nulls_and_drops_audit_columns() -> None:
     assert strategy["strategy"] == "COV_EIGH"
     assert strategy["rank"] == 2
     assert pd.isna(benchmark["rank"]) and pd.isna(benchmark["top_n"])
+    assert pd.isna(benchmark["lambda_fac"])
+    assert strategy["lambda_fac"] == 0.0
     assert benchmark["benchmark"] == "SPY"
     assert pd.isna(benchmark["train_start"])
     assert decoded["test_start"].iloc[0] == pd.Timestamp("2025-01-01")
