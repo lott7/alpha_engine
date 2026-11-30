@@ -9,8 +9,8 @@ from cvxpy.atoms.affine.sum import Sum
 from cvxpy.atoms.sum_squares import sum_squares
 
 MAX_POSITION_WEIGHT = 0.10
-# Pulls the optimized weights toward equal weighting.
-EQUAL_WEIGHT_PENALTY = 0.0  # 5.0
+# Weight of the pull toward equal weighting. Zero disables it.
+EQUAL_WEIGHT_PENALTY = 0.0
 
 
 def build_portfolio(
@@ -18,7 +18,20 @@ def build_portfolio(
     top_n: int = 20,
     max_weight: float = MAX_POSITION_WEIGHT,
 ) -> pd.Series:
-    """Keep the `top_n` largest raw weights and turn them into long-only capped weights."""
+    """Select the `top_n` largest raw weights and turn them into long-only capped weights.
+
+    Args:
+        raw_weights: Unconstrained weights indexed by symbol.
+        top_n: Number of positions to keep.
+        max_weight: Largest allowed weight for one position.
+
+    Returns:
+        Weights named `port_wt`, indexed by the selected symbols, summing to 1.
+
+    Raises:
+        ValueError: If `top_n` is not positive, the selected weights sum to zero, or the
+            optimization fails.
+    """
     if top_n <= 0:
         raise ValueError("top_n must be greater than 0")
 
@@ -35,7 +48,19 @@ def optimize_portfolio_weights(
     target_weights: pd.Series,
     max_weight: float = MAX_POSITION_WEIGHT,
 ) -> pd.Series:
-    """Project weights onto long-only capped weights while staying close to the target."""
+    """Project weights onto long-only capped weights while staying close to the target.
+
+    Args:
+        target_weights: Desired weights indexed by symbol.
+        max_weight: Largest allowed weight for one position, in (0, 1].
+
+    Returns:
+        Optimized weights with the index of `target_weights`, summing to 1.
+
+    Raises:
+        ValueError: If `target_weights` is empty, `max_weight` is outside (0, 1], the cap
+            is too low for the number of positions, or the solver fails.
+    """
     if target_weights.empty:
         raise ValueError("target_weights must not be empty")
     if max_weight <= 0 or max_weight > 1:

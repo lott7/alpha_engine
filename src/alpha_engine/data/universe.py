@@ -15,20 +15,25 @@ def select_symbols(
     panel: pd.DataFrame,
     target_symbol_count: int,
 ) -> list[str]:
-    """Pick the `target_symbol_count` most liquid symbols that pass the quality filters.
+    """Select the most liquid symbols that pass the quality filters.
 
-    `panel` is the cleaned adjusted-close panel of the candidate symbols and `prices`
-    the long frame it came from. A symbol is dropped when it has fewer observations
-    than the typical symbol, its daily-return volatility is >= 1, its 90th-percentile
-    dollar volume is below its average, or it has more than 25 days of zero volume.
-    The survivors are ranked by average dollar volume (market cap is unavailable).
+    A symbol is dropped when it has fewer observations than the typical symbol, its
+    daily-return volatility is at least 1, its 90th-percentile dollar volume is below its
+    average, or it has more than 25 days of zero volume. The survivors are ranked by
+    average dollar volume, because market cap is unavailable.
+
+    Args:
+        prices: Long frame of the candidate symbols' prices that `panel` was built from.
+        panel: Cleaned adjusted-close panel with dates as rows and symbols as columns.
+        target_symbol_count: Number of symbols to select.
+
+    Returns:
+        The selected symbols.
+
+    Raises:
+        ValueError: If the number of selected symbols differs from `target_symbol_count`,
+            for example when too few symbols pass the filters or the cutoff ties.
     """
-    # TODO: add 0 -> np.nan replacement
-    # TODO: check for
-    # Non-finite values here turn into inf/NaN metrics later
-    # for name, frame in {"train": train_returns, "test": test_returns}.items():
-    #     bad = frame.columns[~np.isfinite(frame.to_numpy(dtype=float)).all(axis=0)]
-    #     print(f"{name}: {len(bad)} symbol(s) with NaN/inf returns", list(bad[:10]))
     counts = panel.count()
     complete_symbols = counts.index[counts >= counts.mode().iloc[0]]
 
@@ -67,9 +72,18 @@ def training_returns(
     target_symbol_count: int,
     exclude_symbols: Sequence[str] = (),
 ) -> pd.DataFrame:
-    """Training prices (long) -> daily returns of the selected universe.
+    """Calculate daily returns of the selected training universe.
 
-    `exclude_symbols` (the benchmark ETFs) never enter the universe.
+    Args:
+        prices: Long frame of training prices.
+        target_symbol_count: Number of symbols to select.
+        exclude_symbols: Symbols that never enter the universe, such as the benchmark ETFs.
+
+    Returns:
+        Daily returns with dates as rows and the selected symbols as columns.
+
+    Raises:
+        ValueError: If `select_symbols` cannot find exactly `target_symbol_count` symbols.
     """
     candidates = prices.loc[~prices["symbol"].isin(exclude_symbols)]
     # Exclude zero-volume prices to avoid spurious price jumps, such as those seen

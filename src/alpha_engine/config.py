@@ -11,11 +11,18 @@ ETF_SYMBOLS: tuple[str, ...] = ("IWV", "SPY", "QQQ")
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
-    """Everything that defines one backtest sweep.
+    """Define one backtest sweep.
 
-    `periods_per_year=None` means each test window already spans one year, so
-    returns are not annualized further. Set a number to compound the window
-    return to a yearly rate.
+    Attributes:
+        test_years: Calendar years to test.
+        ranks: Eigenvector ranks to run for each year.
+        top_n: Number of positions held in each portfolio.
+        target_symbol_count: Size of the symbol universe selected for each training window.
+        benchmarks: ETF symbols reported next to each strategy.
+        strategies: Names of the strategies to run.
+        periods_per_year: Periods per year used to annualize returns. None means each test
+            window already spans one year, so returns are not annualized further.
+        sharpe_periods_per_year: Trading periods per year used to annualize the Sharpe ratio.
     """
 
     test_years: Sequence[int] = range(2025, 2026)
@@ -29,10 +36,26 @@ class RunConfig:
 
 
 def train_window(test_year: int) -> tuple[dt.date, dt.date]:
-    """One year of training data ending (exclusive) on 1 Dec before the test year."""
+    """Return the training window for a test year.
+
+    The window spans one year and ends (exclusive) on 1 December before the test year.
+
+    Args:
+        test_year: Calendar year to be tested.
+
+    Returns:
+        Start (inclusive) and end (exclusive) dates of the training window.
+    """
     return dt.date(test_year - 2, 12, 1), dt.date(test_year - 1, 12, 1)
 
 
 def backtest_window(test_year: int) -> tuple[dt.date, dt.date]:
-    """The test calendar year, end exclusive."""
+    """Return the test window for a test year.
+
+    Args:
+        test_year: Calendar year to be tested.
+
+    Returns:
+        First day of the year (inclusive) and first day of the next year (exclusive).
+    """
     return dt.date(test_year, 1, 1), dt.date(test_year + 1, 1, 1)
